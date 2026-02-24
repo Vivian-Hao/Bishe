@@ -1,0 +1,39 @@
+.search-container {
+  padding: 20rpx;
+}
+
+.search-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 40rpx;
+}
+
+.search-input-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: #f5f5f5;
+  border-radius: 50rpx;
+  padding: 20rpx 30rpx;
+  margin-right: 20rpx;
+}
+
+.search-icon {
+  margin-right: 20rpx;
+  font-size: 28rpx;
+}
+
+.search-input {
+  flex: 1;
+  font-size: 28rpx;
+}
+
+.cancel-btn {
+  font-size: 28rpx;
+  color: #667eea;
+}
+
+.search-content {
+  padding: 100rpx 0;
+  text-align: center;
+}

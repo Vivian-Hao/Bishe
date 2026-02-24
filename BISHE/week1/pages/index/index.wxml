@@ -1,0 +1,290 @@
+<!--pages/index/index.wxml-->
+<view class="container">
+  <!-- 顶部状态栏 -->
+  <view class="status-bar">
+    <text class="location">📍 北京市</text>
+    <text class="time">{{currentTime}}</text>
+  </view>
+
+  <!-- 搜索栏 -->
+  <view class="search-section">
+    <view class="search-bar" bindtap="goToSearch">
+      <text class="search-icon">🔍</text>
+      <text class="search-text">搜索科目、教师或知识点</text>
+    </view>
+  </view>
+
+  <!-- 轮播图 -->
+  <view class="banner-section">
+    <swiper class="banner" indicator-dots="{{true}}" autoplay="{{true}}" interval="3000" duration="500">
+      <swiper-item>
+        <view class="banner-item banner-1">
+          <text class="banner-title">找到最适合的家教</text>
+          <text class="banner-desc">精准匹配，高效学习</text>
+        </view>
+      </swiper-item>
+      <swiper-item>
+        <view class="banner-item banner-2">
+          <text class="banner-title">专业教师团队</text>
+          <text class="banner-desc">严格筛选，教学质量保障</text>
+        </view>
+      </swiper-item>
+      <swiper-item>
+        <view class="banner-item banner-3">
+          <text class="banner-title">随时随地学习</text>
+          <text class="banner-desc">灵活安排，学习更自由</text>
+        </view>
+      </swiper-item>
+    </swiper>
+  </view>
+
+  <!-- 快速服务 -->
+  <view class="quick-service">
+    <view class="service-item" bindtap="quickAction" data-type="findTeacher">
+      <view class="service-icon">👨‍🏫</view>
+      <text class="service-text">找老师</text>
+    </view>
+    <view class="service-item" bindtap="quickAction" data-type="publishNeed">
+      <view class="service-icon">📚</view>
+      <text class="service-text">发布需求</text>
+    </view>
+    <view class="service-item" bindtap="quickAction" data-type="nearby">
+      <view class="service-icon">📍</view>
+      <text class="service-text">附近老师</text>
+    </view>
+    <view class="service-item" bindtap="quickAction" data-type="emergency">
+      <view class="service-icon">⚡</view>
+      <text class="service-text">急单速配</text>
+    </view>
+  </view>
+
+  <!-- 🔥 智能算法推荐 -->
+  <view class="intelligent-recommend-section" wx:if="{{showIntelligentRecommend && intelligentRecommendations.length > 0}}">
+    <view class="section-header">
+      <view class="intelligent-header">
+        <view class="intelligent-title">
+          <text class="section-title">✨ 智能匹配推荐</text>
+          <text class="ai-badge">AI算法</text>
+        </view>
+        <view class="intelligent-controls">
+          <text class="control-btn" bindtap="refreshIntelligentRecommendations" wx:if="{{!intelligentLoading}}">
+            🔄 刷新
+          </text>
+          <text class="control-btn loading-btn" wx:else>
+            ⏳ 匹配中...
+          </text>
+          <text class="control-btn" bindtap="goToPreferenceSetting">
+            ⚙️ 设置
+          </text>
+          <text class="control-btn" bindtap="viewRecommendationDetails">
+            📊 详情
+          </text>
+        </view>
+      </view>
+      
+      <view class="recommendation-reason" wx:if="{{recommendationReason}}">
+        <text>{{recommendationReason}}</text>
+      </view>
+    </view>
+    
+    <!-- 推荐教师列表 -->
+    <scroll-view class="intelligent-teachers-scroll" scroll-x="true">
+      <block wx:for="{{intelligentRecommendations}}" wx:key="id">
+        <view class="teacher-card intelligent-teacher" 
+              data-teacher="{{item}}" 
+              bindtap="viewIntelligentTeacherDetail">
+          
+          <!-- 匹配度徽章 -->
+          <view class="intelligent-badge" style="background: {{item.matchPercentage >= 90 ? '#4cd964' : item.matchPercentage >= 70 ? '#007aff' : '#ff9500'}}">
+            <text class="match-percentage">{{item.matchPercentage}}%匹配</text>
+            <text class="match-tags" wx:if="{{item.displayTags && item.displayTags.length > 0 && item.displayTags[0] && item.displayTags[0].name}}">
+              {{item.displayTags[0].name}}
+            </text>
+          </view>
+          
+          <!-- 教师头像 -->
+          <view class="teacher-avatar intelligent-avatar">{{item.name ? item.name.charAt(0) : '师'}}</view>
+          
+          <!-- 教师信息 -->
+          <view class="teacher-info">
+            <view class="teacher-header">
+              <text class="teacher-name">{{item.name || '教师'}}</text>
+              <view class="teacher-rating">
+                <text class="rating-star">⭐</text>
+                <text class="rating-score">{{item.rating || 4.5}}</text>
+              </view>
+            </view>
+            
+            <view class="teacher-subject">
+              <text>{{item.subject || '科目'}}</text>
+              <text class="experience"> · {{item.experience || 3}}年</text>
+            </view>
+            
+            <!-- 能力标签 -->
+            <view class="ability-tags" wx:if="{{item.displayTags && item.displayTags.length > 0}}">
+              <block wx:for="{{item.displayTags}}" wx:key="tagId">
+                <view class="ability-tag">
+                  <text>{{item.name}}</text>
+                  <text class="ability-score">{{item.score.toFixed(1)}}</text>
+                </view>
+              </block>
+            </view>
+            
+            <!-- 推荐理由 -->
+            <view class="recommend-reason" wx:if="{{item.recommendationReason}}">
+              <text class="reason-text">{{item.recommendationReason}}</text>
+            </view>
+            
+            <!-- 底部信息 -->
+            <view class="teacher-footer">
+              <text class="teacher-price">¥{{item.price || 150}}/小时</text>
+              <view class="distance-info">
+                <text class="distance-icon">📍</text>
+                <text class="teacher-distance">{{item.distance || 2.5}}km</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
+    </scroll-view>
+    
+    <!-- 智能推荐提示 -->
+    <view class="intelligent-tip">
+      <text>💡 算法基于标签匹配、距离、评分等多维度计算，点击教师查看详情</text>
+    </view>
+  </view>
+
+  <!-- 热门标签推荐 -->
+  <view class="hot-tags-section" wx:if="{{hotTags.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">热门标签推荐</text>
+      <text class="section-more">快速找到适合的老师</text>
+    </view>
+    
+    <!-- 已选标签展示 -->
+    <view class="selected-tags-row" wx:if="{{hasSelectedTags}}">
+      <text class="selected-label">已选标签：</text>
+      <scroll-view class="selected-tags-scroll" scroll-x="true">
+        <block wx:for="{{selectedHotTags}}" wx:key="id">
+          <view class="selected-tag" data-tag-id="{{item.id}}" bindtap="onHotTagTap">
+            {{item.name}}
+            <text class="remove-tag">×</text>
+          </view>
+        </block>
+      </scroll-view>
+      <view class="clear-tags-btn" bindtap="clearHotTags">清空</view>
+    </view>
+    
+    <!-- 热门标签列表 -->
+    <scroll-view class="hot-tags-scroll" scroll-x="true">
+      <block wx:for="{{hotTags}}" wx:key="id">
+        <view 
+          class="hot-tag {{selectedTagIds && selectedTagIds.indexOf(item.id) !== -1 ? 'selected' : ''}}"
+          data-tag-id="{{item.id}}"
+          bindtap="onHotTagTap"
+        >
+          {{item.name}}
+          <text class="fire-icon" wx:if="{{item.hot > 85}}">🔥</text>
+          <text class="tag-hot" wx:if="{{item.hot}}">{{item.hot}}</text>
+        </view>
+      </block>
+    </scroll-view>
+    
+    <!-- 标签匹配推荐 -->
+    <view class="tag-match-section" wx:if="{{showTagRecommend}}">
+      <view class="match-header">
+        <text class="match-title">标签匹配推荐</text>
+        <view class="view-all-match" bindtap="searchByTags">查看全部 ></view>
+      </view>
+      
+      <scroll-view class="match-teachers-scroll" scroll-x="true">
+        <block wx:for="{{tagRecommendedTeachers}}" wx:key="id">
+          <view class="teacher-card match-teacher" data-teacher="{{item}}" bindtap="viewTagTeacherDetail">
+            <view class="match-score-badge">{{item.matchScore}}%匹配</view>
+            <view class="teacher-avatar">{{item.name ? item.name.charAt(0) : '师'}}</view>
+            <view class="teacher-info">
+              <view class="teacher-header">
+                <text class="teacher-name">{{item.name || '教师'}}</text>
+                <view class="teacher-rating">
+                  <text class="rating-star">⭐</text>
+                  <text class="rating-score">{{item.rating || 4.5}}</text>
+                </view>
+              </view>
+              <view class="teacher-subject">{{item.subject || '科目'}}老师</view>
+              <view class="teacher-footer">
+                <text class="teacher-price">¥{{item.price || 150}}/小时</text>
+              </view>
+            </view>
+          </view>
+        </block>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 学科分类 -->
+  <view class="subject-section">
+    <view class="section-header">
+      <text class="section-title">热门学科</text>
+      <text class="section-more" bindtap="viewAllSubjects">全部 ></text>
+    </view>
+    <view class="subject-grid">
+      <view class="subject-item" wx:for="{{subjects}}" wx:key="name" bindtap="filterBySubject" data-subject="{{item.name}}">
+        <view class="subject-icon" style="background: {{item.color}}">{{item.icon}}</view>
+        <text class="subject-name">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 普通推荐教师 -->
+  <view class="teacher-section">
+    <view class="section-header">
+      <text class="section-title">推荐教师</text>
+      <view class="filter-tabs">
+        <text class="tab {{currentFilter === 'recommend' ? 'active' : ''}}" bindtap="changeFilter" data-filter="recommend">推荐</text>
+        <text class="tab {{currentFilter === 'nearby' ? 'active' : ''}}" bindtap="changeFilter" data-filter="nearby">附近</text>
+        <text class="tab {{currentFilter === 'popular' ? 'active' : ''}}" bindtap="changeFilter" data-filter="popular">热门</text>
+        <text class="tab {{currentFilter === 'intelligent' ? 'active' : ''}}" bindtap="changeFilter" data-filter="intelligent">智能</text>
+      </view>
+    </view>
+    
+    <!-- 加载状态 -->
+    <view class="loading-state" wx:if="{{loading}}">
+      <text>加载中...</text>
+    </view>
+
+    <!-- 教师列表 -->
+    <view class="teacher-list" wx:else>
+      <view class="teacher-card" wx:for="{{teachers}}" wx:key="id" bindtap="viewTeacherDetail" data-teacher="{{item}}">
+        <view class="teacher-avatar">{{item.name.charAt(0)}}</view>
+        <view class="teacher-info">
+          <view class="teacher-header">
+            <text class="teacher-name">{{item.name}}</text>
+            <view class="teacher-rating">
+              <text class="rating-star">⭐</text>
+              <text class="rating-score">{{item.rating}}</text>
+            </view>
+          </view>
+          <view class="teacher-subject">{{item.subject}} · {{item.experience}}年经验</view>
+          <view class="teacher-tags">
+            <text class="tag" wx:for="{{item.tagDetails}}" wx:key="*this">{{item}}</text>
+          </view>
+          <view class="teacher-footer">
+            <text class="teacher-price">¥{{item.price}}/小时</text>
+            <text class="teacher-distance">{{item.distance}}km</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!loading && teachers.length === 0}}">
+      <text class="empty-text">暂无推荐教师</text>
+      <button class="empty-btn" bindtap="refreshTeachers">重新加载</button>
+    </view>
+  </view>
+
+  <!-- 底部提示 -->
+  <view class="bottom-tip">
+    <text>— 已显示全部内容 —</text>
+  </view>
+</view>

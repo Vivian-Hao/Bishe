@@ -1,0 +1,51 @@
+<view class="tag-selector">
+  <!-- 已选标签展示 -->
+  <view class="selected-tags-section" wx:if="{{selectedTags.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">已选标签 ({{selectedTags.length}})</text>
+      <view class="clear-btn" wx:if="{{showClear}}" bindtap="clearTags">
+        清空
+      </view>
+    </view>
+    <view class="selected-tags">
+      <block wx:for="{{selectedTags}}" wx:key="id">
+        <view class="tag selected" data-tag-id="{{item.id}}" bindtap="onTagTap">
+          {{item.name}}
+          <text class="remove-icon">×</text>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 标签分类 -->
+  <view class="tag-categories">
+    <block wx:for="{{tagCategories}}" wx:key="id">
+      <view class="category">
+        <!-- 分类标题 -->
+        <view class="category-header" data-category-id="{{item.id}}" bindtap="toggleCategory">
+          <text class="category-name">{{item.name}}</text>
+          <text class="expand-icon">{{expandedCategories.includes(item.id) ? '−' : '+'}}</text>
+        </view>
+        
+        <!-- 标签列表 -->
+        <view class="tag-list {{expandedCategories.includes(item.id) ? 'expanded' : 'collapsed'}}">
+          <block wx:for="{{item.tags}}" wx:key="id">
+            <view 
+              class="tag {{selectedTags.some(t => t.id === item.id) ? 'selected' : ''}}"
+              data-tag-id="{{item.id}}"
+              bindtap="onTagTap"
+            >
+              {{item.name}}
+              <text class="hot-badge" wx:if="{{item.hot > 80}}">🔥</text>
+            </view>
+          </block>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 显示更多/更少 -->
+  <view class="toggle-show-btn" bindtap="toggleShowAll">
+    <text>{{showAllTags ? '收起' : '显示全部标签'}}</text>
+  </view>
+</view>

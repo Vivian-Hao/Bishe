@@ -1,0 +1,111 @@
+<!-- pages/order/create/create.wxml -->
+<view class="order-create-page">
+  <!-- 顶部标题栏 -->
+  <view class="header">
+    <view class="back-btn" bindtap="goBack">‹</view>
+    <text class="title">预约课程</text>
+  </view>
+
+  <!-- 登录提示 -->
+  <view wx:if="{{!isLoggedIn}}" class="login-prompt">
+    <text class="prompt-text">请先登录以继续下单</text>
+    <button class="login-btn" bindtap="goToLogin">立即登录</button>
+  </view>
+
+  <!-- 教师信息 -->
+  <view class="teacher-card">
+    <image class="teacher-avatar" src="/assets/images/default-avatar.png"></image>
+    <view class="teacher-info">
+      <view class="teacher-name">{{teacher.name || '加载中...'}}</view>
+      <view class="teacher-subject">{{teacher.subject || ''}} · {{teacher.experience || 0}}年经验</view>
+      <view class="teacher-price">¥{{teacher.price || 0}}/小时</view>
+    </view>
+  </view>
+
+  <!-- 课程信息 -->
+  <view class="section">
+    <view class="section-title">课程信息</view>
+    
+    <view class="form-item">
+      <view class="label">课程类型</view>
+      <picker range="{{typeOptions}}" value="{{typeIndex}}" bindchange="onTypeChange">
+        <view class="picker {{typeIndex !== 0 ? 'selected' : ''}}">
+          {{typeOptions[typeIndex]}}
+        </view>
+      </picker>
+    </view>
+    
+    <view class="form-item">
+      <view class="label">课时长（小时）</view>
+      <input 
+        type="digit" 
+        value="{{duration}}" 
+        placeholder="请输入课时长"
+        bindinput="onDurationChange"
+        maxlength="1"
+      />
+      <text class="unit">小时</text>
+    </view>
+    
+    <view class="form-item">
+      <view class="label">上课时间</view>
+      <picker mode="date" value="{{classDate}}" bindchange="onDateChange" start="{{today}}">
+        <view class="picker {{classDate ? 'selected' : ''}}">
+          {{classDate || '选择日期'}}
+        </view>
+      </picker>
+      <picker mode="time" value="{{classTime}}" bindchange="onTimeChange">
+        <view class="picker {{classTime ? 'selected' : ''}}">
+          {{classTime || '选择时间'}}
+        </view>
+      </picker>
+    </view>
+    
+    <view class="form-item">
+      <view class="label">上课方式</view>
+      <picker range="{{addressOptions}}" value="{{addressIndex}}" bindchange="onAddressChange">
+        <view class="picker {{addressIndex !== 0 ? 'selected' : ''}}">
+          {{addressOptions[addressIndex]}}
+        </view>
+      </picker>
+    </view>
+    
+    <view class="form-item">
+      <view class="label">备注要求</view>
+      <textarea 
+        value="{{remark}}" 
+        placeholder="请填写你的学习需求或特殊要求"
+        bindinput="onRemarkChange"
+        maxlength="200"
+      />
+      <text class="word-count">{{remark.length}}/200</text>
+    </view>
+  </view>
+
+  <!-- 价格明细 -->
+  <view class="section price-section">
+    <view class="price-row">
+      <text>课时费</text>
+      <text>¥{{teacher.price || 0}} × {{duration}}</text>
+    </view>
+    <view class="price-row">
+      <text>总价</text>
+      <text class="total-price">¥{{totalPrice}}</text>
+    </view>
+  </view>
+
+  <!-- 底部按钮 -->
+  <view class="bottom-bar">
+    <view class="price-display">
+      <text class="label">应付：</text>
+      <text class="price">¥{{totalPrice}}</text>
+    </view>
+    <button 
+      class="submit-btn" 
+      bindtap="onSubmitOrder"
+      disabled="{{!isLoggedIn || !teacher.id}}"
+    >
+      {{isLoggedIn ? '提交订单' : '请先登录'}}
+    </button>
+  </view>
+</view>

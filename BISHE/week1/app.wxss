@@ -1,0 +1,259 @@
+/* 全局变量定义 */
+:root {
+  /* 主色调 */
+  --primary-color: #667eea;
+  --primary-light: #7c93ed;
+  --primary-dark: #5a6fd6;
+  
+  /* 辅助色 */
+  --success-color: #10b981;
+  --warning-color: #f59e0b;
+  --error-color: #ef4444;
+  --info-color: #3b82f6;
+  
+  /* 中性色 */
+  --white: #ffffff;
+  --black: #000000;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+  
+  /* 圆角 */
+  --radius-sm: 8rpx;
+  --radius-md: 16rpx;
+  --radius-lg: 24rpx;
+  --radius-xl: 32rpx;
+  --radius-full: 9999rpx;
+  
+  /* 阴影 */
+  --shadow-sm: 0 1rpx 3rpx rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4rpx 6rpx rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10rpx 15rpx rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20rpx 25rpx rgba(0, 0, 0, 0.1);
+  
+  /* 动画 */
+  --transition-fast: 150ms;
+  --transition-normal: 300ms;
+  --transition-slow: 500ms;
+}
+
+/* 全局重置 */
+page {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+  color: var(--gray-800);
+  background-color: var(--gray-50);
+}
+
+/* 通用按钮样式 */
+.btn {
+  padding: 20rpx 40rpx;
+  border-radius: var(--radius-md);
+  font-size: 28rpx;
+  font-weight: 500;
+  border: none;
+  transition: all var(--transition-fast) ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  color: var(--white);
+}
+
+.btn-primary:active {
+  background-color: var(--primary-dark);
+  transform: translateY(1rpx);
+}
+
+.btn-secondary {
+  background-color: var(--gray-100);
+  color: var(--gray-700);
+  border: 1rpx solid var(--gray-200);
+}
+
+.btn-secondary:active {
+  background-color: var(--gray-200);
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: var(--primary-color);
+  border: 1rpx solid var(--primary-color);
+}
+
+.btn-outline:active {
+  background-color: var(--primary-color);
+  color: var(--white);
+}
+
+/* 通用卡片样式 */
+.card {
+  background-color: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 30rpx;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 20rpx;
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--gray-900);
+  margin-bottom: 20rpx;
+}
+
+/* 通用标签样式 */
+.tag {
+  display: inline-block;
+  padding: 8rpx 16rpx;
+  border-radius: var(--radius-full);
+  font-size: 22rpx;
+  font-weight: 500;
+  margin-right: 10rpx;
+  margin-bottom: 10rpx;
+}
+
+.tag-primary {
+  background-color: var(--primary-color);
+  color: var(--white);
+}
+
+.tag-secondary {
+  background-color: var(--gray-100);
+  color: var(--gray-600);
+}
+
+/* 通用输入框样式 */
+.input {
+  width: 100%;
+  padding: 24rpx;
+  border: 1rpx solid var(--gray-300);
+  border-radius: var(--radius-md);
+  font-size: 28rpx;
+  background-color: var(--white);
+  transition: border-color var(--transition-fast) ease;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2rpx rgba(102, 126, 234, 0.1);
+}
+
+.input-error {
+  border-color: var(--error-color);
+}
+
+.input-error:focus {
+  border-color: var(--error-color);
+  box-shadow: 0 0 0 2rpx rgba(239, 68, 68, 0.1);
+}
+
+/* 通用加载状态 */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60rpx;
+  color: var(--gray-500);
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid var(--gray-200);
+  border-top-color: var(--primary-color);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20rpx;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 通用空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 40rpx;
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 80rpx;
+  margin-bottom: 20rpx;
+  color: var(--gray-300);
+}
+
+.empty-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--gray-700);
+  margin-bottom: 10rpx;
+}
+
+.empty-description {
+  font-size: 28rpx;
+  color: var(--gray-500);
+  margin-bottom: 30rpx;
+}
+
+/* 通用列表项 */
+.list-item {
+  display: flex;
+  align-items: center;
+  padding: 30rpx;
+  background-color: var(--white);
+  border-bottom: 1rpx solid var(--gray-100);
+}
+
+.list-item:last-child {
+  border-bottom: none;
+}
+
+.list-item-icon {
+  width: 40rpx;
+  height: 40rpx;
+  margin-right: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.list-item-content {
+  flex: 1;
+}
+
+.list-item-title {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: var(--gray-900);
+}
+
+.list-item-description {
+  font-size: 26rpx;
+  color: var(--gray-500);
+  margin-top: 5rpx;
+}
+
+.list-item-action {
+  color: var(--gray-400);
+}

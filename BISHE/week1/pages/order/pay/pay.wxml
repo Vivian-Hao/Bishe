@@ -1,0 +1,139 @@
+<view class="page-container">
+  
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载订单信息中...</text>
+  </view>
+  
+  <!-- 错误状态 -->
+  <view wx:elif="{{error}}" class="error-container">
+    <text class="error-icon">⚠️</text>
+    <text class="error-title">加载失败</text>
+    <text class="error-message">{{error}}</text>
+    <button class="retry-button" bindtap="retryLoad">重试加载</button>
+    <button class="back-button" bindtap="goBack">返回</button>
+  </view>
+  
+  <!-- 正常内容 -->
+  <view wx:else class="content-container">
+    
+    <!-- 订单信息卡片 -->
+    <view class="order-card">
+      <view class="card-header">
+        <text class="card-title">订单信息</text>
+        <text class="order-status" style="color:{{order.statusColor}}">{{order.statusText}}</text>
+      </view>
+      
+      <view class="order-info">
+        <view class="info-row">
+          <text class="info-label">订单号：</text>
+          <text class="info-value">{{order.id}}</text>
+        </view>
+        
+        <view class="info-row">
+          <text class="info-label">教师：</text>
+          <text class="info-value">{{order.teacherName}}</text>
+        </view>
+        
+        <view class="info-row">
+          <text class="info-label">科目：</text>
+          <text class="info-value">{{order.subject}} · {{order.grade}}</text>
+        </view>
+        
+        <view class="info-row">
+          <text class="info-label">上课时间：</text>
+          <text class="info-value">{{formatDate(order.startTime)}} - {{formatDate(order.endTime)}}</text>
+        </view>
+        
+        <view class="info-row">
+          <text class="info-label">上课方式：</text>
+          <text class="info-value">{{order.location}}</text>
+        </view>
+        
+        <view wx:if="{{order.address}}" class="info-row">
+          <text class="info-label">上课地址：</text>
+          <text class="info-value">{{order.address}}</text>
+        </view>
+        
+        <view wx:if="{{order.notes}}" class="info-row">
+          <text class="info-label">备注：</text>
+          <text class="info-value">{{order.notes}}</text>
+        </view>
+      </view>
+      
+      <view class="amount-section">
+        <text class="amount-label">应付金额</text>
+        <text class="amount">¥{{formatAmount(order.amount)}}</text>
+      </view>
+    </view>
+    
+    <!-- 支付方式选择 -->
+    <view class="payment-section">
+      <text class="section-title">选择支付方式</text>
+      
+      <view class="payment-methods">
+        <block wx:for="{{paymentMethods}}" wx:key="id">
+          <view 
+            class="method-item {{selectedMethod === item.id ? 'active' : ''}}" 
+            bindtap="selectMethod" 
+            data-method="{{item.id}}"
+          >
+            <view class="method-icon">{{item.icon}}</view>
+            <view class="method-info">
+              <text class="method-name">{{item.name}}</text>
+              <text class="method-desc">{{item.desc}}</text>
+              <text wx:if="{{item.id === 'balance'}}" class="method-balance">
+                可用余额：¥{{formatAmount(userBalance)}}
+                <text wx:if="{{userBalance < order.amount}}" style="color:#ff4d4f"> (不足)</text>
+              </text>
+            </view>
+            <view class="method-radio">
+              <view class="radio-inner {{selectedMethod === item.id ? 'checked' : ''}}"></view>
+            </view>
+          </view>
+        </block>
+      </view>
+    </view>
+    
+    <!-- 支付协议 -->
+    <view class="agreement-section">
+      <view class="agreement-checkbox" bindtap="toggleAgreement">
+        <view class="checkbox {{agreed ? 'checked' : ''}}">
+          {{agreed ? '✓' : ''}}
+        </view>
+        <text class="agreement-text">我已阅读并同意</text>
+        <text class="agreement-link" bindtap="showAgreement">《支付服务协议》</text>
+      </view>
+    </view>
+    
+    <!-- 安全提示 -->
+    <view class="security-section">
+      <text class="security-icon">🛡️</text>
+      <text class="security-text">支付安全由微信支付保障，请放心使用</text>
+    </view>
+    
+    <!-- 支付按钮 -->
+    <view class="footer">
+      <view class="price-info">
+        <text class="price-label">合计：</text>
+        <text class="price">¥{{formatAmount(order.amount)}}</text>
+      </view>
+      
+      <button 
+        class="pay-button {{!agreed || isPaying ? 'disabled' : ''}}" 
+        bindtap="handlePay"
+        disabled="{{!agreed || isPaying}}"
+      >
+        {{isPaying ? '支付中...' : '立即支付'}}
+      </button>
+    </view>
+    
+  </view>
+  
+  <!-- 调试信息（开发阶段显示） -->
+  <view wx:if="{{debugInfo}}" class="debug-info">
+    <text>{{debugInfo}}</text>
+  </view>
+  
+</view>

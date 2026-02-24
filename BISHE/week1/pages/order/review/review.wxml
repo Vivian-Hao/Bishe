@@ -1,0 +1,161 @@
+<view class="page-container">
+  
+  <!-- 顶部信息栏 -->
+  <view class="header-section">
+    <view class="teacher-info" bindtap="goToTeacherDetail">
+      <view class="teacher-avatar">
+        <text wx:if="{{!teacher.avatar}}" class="avatar-text">
+          {{teacher.name ? teacher.name.charAt(0) : '师'}}
+        </text>
+        <image wx:else src="{{teacher.avatar}}" class="avatar-image"></image>
+      </view>
+      <view class="teacher-details">
+        <text class="teacher-name">{{teacher.name}}</text>
+        <text class="teacher-subject">{{teacher.subject}}</text>
+        <view class="teacher-rating">
+          <text class="rating-stars">⭐⭐⭐⭐⭐</text>
+          <text class="rating-score">{{teacher.rating}}</text>
+          <text class="rating-count">({{teacher.totalReviews}}评价)</text>
+        </view>
+      </view>
+      <text class="arrow">›</text>
+    </view>
+    
+    <view class="order-info">
+      <view class="info-item">
+        <text class="info-label">课程：</text>
+        <text class="info-value">{{order.subject}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">上课时间：</text>
+        <text class="info-value">{{formatDate(order.startTime)}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">订单号：</text>
+        <text class="info-value order-id">{{order.id}}</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 评价表单 -->
+  <view class="form-section">
+    
+    <!-- 评分部分 -->
+    <view class="rating-section">
+      <text class="section-title">请对本次课程评分</text>
+      
+      <view class="star-rating">
+        <block wx:for="{{ratings}}" wx:key="value">
+          <view 
+            class="star-item {{rating >= item.value ? 'active' : ''}}" 
+            bindtap="selectRating" 
+            data-rating="{{item.value}}"
+          >
+            <text class="star-icon">⭐</text>
+            <text class="star-label">{{item.label}}</text>
+          </view>
+        </block>
+      </view>
+      
+      <view class="current-rating">
+        <text class="rating-text">当前评分：</text>
+        <text class="rating-value">{{rating}}星 · {{currentRatingLabel}}</text>
+      </view>
+      
+      <view wx:if="{{!validation.ratingValid}}" class="error-message">
+        <text>请选择评分</text>
+      </view>
+    </view>
+    
+    <!-- 标签选择 -->
+    <view class="tags-section">
+      <text class="section-title">选择标签（可选）</text>
+      <text class="section-subtitle">描述老师的教学特点</text>
+      
+      <view class="tags-container">
+        <block wx:for="{{tags}}" wx:key="id">
+          <view 
+            class="tag-item {{item.selected ? 'selected' : ''}}" 
+            bindtap="toggleTag" 
+            data-id="{{item.id}}"
+          >
+            {{item.name}}
+          </view>
+        </block>
+      </view>
+    </view>
+    
+    <!-- 评价内容 -->
+    <view class="content-section">
+      <view class="section-header">
+        <text class="section-title">详细评价</text>
+        <text class="word-count">{{contentLength}}/{{maxContentLength}}</text>
+      </view>
+      
+      <textarea 
+        class="review-textarea {{!validation.contentValid && contentLength > 0 ? 'error' : ''}}"
+        value="{{content}}"
+        placeholder="请写下你对这次课程的评价，至少{{validation.minContentLength}}个字..."
+        placeholder-class="placeholder"
+        maxlength="{{maxContentLength}}"
+        bindinput="onContentInput"
+        auto-height
+      ></textarea>
+      
+      <view class="content-actions">
+        <view class="action-button" bindtap="showExample">
+          <text class="action-icon">📝</text>
+          <text class="action-text">查看示例</text>
+        </view>
+        <view class="action-button" bindtap="clearContent">
+          <text class="action-icon">🗑️</text>
+          <text class="action-text">清空</text>
+        </view>
+      </view>
+      
+      <view wx:if="{{!validation.contentValid && contentLength > 0}}" class="error-message">
+        <text>评价内容至少需要{{validation.minContentLength}}个字</text>
+      </view>
+    </view>
+    
+    <!-- 匿名评价 -->
+    <view class="anonymous-section">
+      <view class="anonymous-option" bindtap="toggleAnonymous">
+        <view class="checkbox {{isAnonymous ? 'checked' : ''}}">
+          {{isAnonymous ? '✓' : ''}}
+        </view>
+        <text class="anonymous-text">匿名评价</text>
+        <text class="anonymous-hint">（你的姓名将对老师隐藏）</text>
+      </view>
+    </view>
+    
+  </view>
+  
+  <!-- 提交按钮 -->
+  <view class="footer-section">
+    <button 
+      class="submit-button {{isSubmitting ? 'disabled' : ''}}" 
+      bindtap="submitReview"
+      disabled="{{isSubmitting}}"
+    >
+      {{isSubmitting ? '提交中...' : '提交评价'}}
+    </button>
+    
+    <text class="footer-note">
+      提交评价后，系统将更新教师的综合评分
+    </text>
+  </view>
+  
+  <!-- 提交成功提示 -->
+  <view wx:if="{{isSubmitted}}" class="success-overlay">
+    <view class="success-content">
+      <text class="success-icon">✅</text>
+      <text class="success-title">评价成功！</text>
+      <text class="success-message">
+        感谢你的评价，这将对其他学生选择老师有很大帮助。
+      </text>
+      <text class="success-hint">页面即将跳转...</text>
+    </view>
+  </view>
+  
+</view>

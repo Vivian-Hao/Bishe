@@ -1,0 +1,390 @@
+<view class="container">
+  <!-- 顶部筛选栏 -->
+  <view class="filter-bar">
+    <view class="filter-item" bindtap="showSubjectFilter">
+      <text>{{selectedSubject || '全部科目'}}</text>
+      <text class="arrow">▼</text>
+    </view>
+    <view class="filter-item" bindtap="showGradeFilter">
+      <text>{{selectedGrade || '全部年级'}}</text>
+      <text class="arrow">▼</text>
+    </view>
+    <view class="filter-item" bindtap="showTagFilter">
+      <text>{{selectedTagName || '标签筛选'}}</text>
+      <text class="arrow">▼</text>
+    </view>
+    <view class="filter-item" bindtap="toggleNearbyFilter">
+      <text>{{showNearbyOnly ? '附近教师' : '全部区域'}}</text>
+      <text class="arrow">▼</text>
+    </view>
+    <view class="filter-item" bindtap="showSortFilter">
+      <text>{{sortOptions[selectedSort] || '推荐排序'}}</text>
+      <text class="arrow">▼</text>
+    </view>
+
+     <!-- ：算法设置按钮 -->
+  <view class="filter-item settings-btn" bindtap="showAlgorithmConfig">
+    <text>⚙️</text>
+  </view>
+  </view>
+
+  <!-- 标签筛选提示 -->
+  <view class="tag-filter-tip" wx:if="{{selectedTagName}}">
+    <text>已选标签：{{selectedTagName}}</text>
+    <text class="clear-tag-filter" bindtap="clearTagFilter">✕</text>
+  </view>
+
+  <!-- 距离筛选提示 -->
+  <view class="distance-filter-tip" wx:if="{{showNearbyOnly && userLocation}}">
+    <text>📍 筛选{{distanceFilterLabel}}内的教师</text>
+    <text class="refresh-location" bindtap="refreshLocation">↻</text>
+    <text class="clear-distance-filter" bindtap="clearDistanceFilter">✕</text>
+  </view>
+  <view class="distance-filter-tip" wx:if="{{showNearbyOnly && !userLocation}}">
+    <text class="no-permission" bindtap="openLocationSetting">⚠️ 未获得位置权限，点击设置</text>
+    <text class="clear-distance-filter" bindtap="clearDistanceFilter">✕</text>
+  </view>
+
+  <!-- 教师列表 -->
+  <view class="teacher-list">
+    <!-- 注意：这里循环的是 filteredTeachers 而不是 teachers -->
+    <view class="teacher-card" wx:for="{{filteredTeachers}}" wx:key="id" bindtap="viewTeacherDetail" data-teacher="{{item}}">
+      <!-- 匹配度显示组件 -->
+      <match-score 
+        score="{{item.displayScore || 0}}" 
+        size="small"
+        breakdown="{{item.matchDetails}}"
+        bind:showbreakdown="onShowMatchDetails"
+        data-index="{{index}}"
+        wx:if="{{item.displayScore && item.displayScore > 0}}"
+      />
+      
+      <!-- 匹配原因标签 -->
+      <view class="match-reasons-inline" wx:if="{{item.matchReasons && item.matchReasons.length > 0}}">
+        <text wx:for="{{item.matchReasons}}" wx:key="*this" class="match-reason-tag">
+          {{item}}
+        </text>
+      </view>
+      
+      <!-- 距离标签（如果是附近教师） -->
+      <view class="distance-badge" wx:if="{{item.formattedDistance && showNearbyOnly}}">
+        {{item.formattedDistance}}
+      </view>
+      
+      <view class="teacher-avatar">{{item.name.charAt(0)}}</view>
+      <view class="teacher-info">
+        <view class="teacher-header">
+          <text class="teacher-name">{{item.name}}</text>
+          <view class="teacher-rating">
+            <text class="rating-star">⭐</text>
+            <text class="rating-score">{{item.rating}}</text>
+            <text class="rating-count">({{item.reviewCount || 0}})</text>
+          </view>
+        </view>
+        <view class="teacher-subject">{{item.subject}} · {{item.grade || '全年级'}} · {{item.experience}}年经验</view>
+        
+        <!-- 标签显示 -->
+        <view class="teacher-tags">
+          <block wx:if="{{item.tagDetails}}">
+            <block wx:for="{{item.tagDetails}}" wx:key="id">
+              <text class="tag" wx:if="{{$index < 3}}">{{item.name}}</text>
+            </block>
+            <text class="more-tags" wx:if="{{item.tagDetails.length > 3}}">
+              +{{item.tagDetails.length - 3}}
+            </text>
+          </block>
+          <block wx:else>
+            <block wx:for="{{item.tags || []}}" wx:key="*this">
+              <text class="tag" wx:if="{{$index < 3}}">{{item}}</text>
+            </block>
+            <text class="more-tags" wx:if="{{item.tags && item.tags.length > 3}}">
+              +{{item.tags.length - 3}}
+            </text>
+          </block>
+        </view>
+        
+        <!-- 位置信息 -->
+        <view class="teacher-location" wx:if="{{item.location && item.location.area}}">
+          <text class="location-icon">📍</text>
+          <text class="location-text">{{item.location.area}}</text>
+        </view>
+        
+        <view class="teacher-footer">
+          <text class="teacher-price">¥{{item.price}}/小时</text>
+          <!-- 距离信息（优先显示formattedDistance，其次是distance） -->
+          <text class="teacher-distance" wx:if="{{item.formattedDistance}}">
+            {{item.formattedDistance}}
+          </text>
+          <text class="teacher-distance" wx:elif="{{item.distance}}">{{item.distance}}km</text>
+          <text class="teacher-distance" wx:else>距离未知</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-state" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{!loading && filteredTeachers.length === 0}}">
+    <text class="empty-text">暂无符合条件的教师</text>
+    <view class="empty-actions">
+      <button class="empty-btn" bindtap="resetFilters">重置筛选条件</button>
+      <button class="empty-btn" bindtap="loadTeachers" wx:if="{{!hasMore}}">重新加载</button>
+    </view>
+  </view>
+
+  <!-- 加载更多 -->
+  <view class="load-more" wx:if="{{hasMore && filteredTeachers.length > 0}}">
+    <text bindtap="loadMore" wx:if="{{!loadingMore}}">加载更多</text>
+    <text wx:else>加载中...</text>
+  </view>
+
+  <!-- 筛选弹窗 -->
+  <view class="filter-modal" wx:if="{{showFilterModal}}">
+    <view class="modal-mask" bindtap="hideFilterModal"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">{{filterModalTitle}}</text>
+        <text class="modal-close" bindtap="hideFilterModal">✕</text>
+      </view>
+      <view class="modal-body">
+  <!-- 算法配置弹窗 -->
+<view class="algorithm-modal" wx:if="{{showAlgorithmConfigModal}}">
+  <view class="modal-mask" bindtap="hideAlgorithmConfig"></view>
+  <view class="modal-content algorithm-content">
+    <view class="modal-header">
+      <text class="modal-title">🔧 智能匹配算法设置</text>
+      <text class="modal-close" bindtap="hideAlgorithmConfig">✕</text>
+    </view>
+    
+    <view class="modal-body algorithm-body">
+      <!-- 算法说明 -->
+      <view class="algorithm-intro">
+        <text>调整各维度权重，获得更符合你需求的教师推荐</text>
+      </view>
+      
+      <!-- 权重配置区域 -->
+      <view class="weight-config-section">
+        <!-- 标签匹配权重 -->
+        <view class="weight-item">
+          <view class="weight-label">
+            <text class="weight-name">标签匹配</text>
+            <text class="weight-value">{{matchWeights.tags}}%</text>
+          </view>
+          <slider 
+            min="10" 
+            max="60" 
+            step="5" 
+            value="{{matchWeights.tags}}" 
+            activeColor="#4CAF50"
+            block-color="#4CAF50"
+            block-size="20"
+            bindchange="onTagsWeightChange"
+            show-value
+          />
+          <text class="weight-desc">根据你的学科、教学风格等标签匹配</text>
+        </view>
+        
+        <!-- 距离权重 -->
+        <view class="weight-item">
+          <view class="weight-label">
+            <text class="weight-name">距离优先</text>
+            <text class="weight-value">{{matchWeights.distance}}%</text>
+          </view>
+          <slider 
+            min="5" 
+            max="40" 
+            step="5" 
+            value="{{matchWeights.distance}}" 
+            activeColor="#2196F3"
+            block-color="#2196F3"
+            bindchange="onDistanceWeightChange"
+            show-value
+          />
+          <text class="weight-desc">优先推荐距离近的教师</text>
+        </view>
+        
+        <!-- 评分权重 -->
+        <view class="weight-item">
+          <view class="weight-label">
+            <text class="weight-name">评分优先</text>
+            <text class="weight-value">{{matchWeights.rating}}%</text>
+          </view>
+          <slider 
+            min="5" 
+            max="35" 
+            step="5" 
+            value="{{matchWeights.rating}}" 
+            activeColor="#FF9800"
+            block-color="#FF9800"
+            bindchange="onRatingWeightChange"
+            show-value
+          />
+          <text class="weight-desc">优先推荐评分高的教师</text>
+        </view>
+        
+        <!-- 价格权重 -->
+        <view class="weight-item">
+          <view class="weight-label">
+            <text class="weight-name">价格敏感</text>
+            <text class="weight-value">{{matchWeights.price}}%</text>
+          </view>
+          <slider 
+            min="5" 
+            max="30" 
+            step="5" 
+            value="{{matchWeights.price}}" 
+            activeColor="#9C27B0"
+            block-color="#9C27B0"
+            bindchange="onPriceWeightChange"
+            show-value
+          />
+          <text class="weight-desc">优先推荐性价比高的教师</text>
+        </view>
+        
+        <!-- 经验权重 -->
+        <view class="weight-item">
+          <view class="weight-label">
+            <text class="weight-name">经验优先</text>
+            <text class="weight-value">{{matchWeights.experience}}%</text>
+          </view>
+          <slider 
+            min="5" 
+            max="30" 
+            step="5" 
+            value="{{matchWeights.experience}}" 
+            activeColor="#607D8B"
+            block-color="#607D8B"
+            bindchange="onExperienceWeightChange"
+            show-value
+          />
+          <text class="weight-desc">优先推荐教学经验丰富的教师</text>
+        </view>
+      </view>
+      
+      <!-- 权重统计 -->
+      <view class="weight-total">
+        <text>权重总计：{{weightTotal}}%</text>
+        <text class="weight-hint" wx:if="{{weightTotal !== 100}}">（建议调整为100%）</text>
+        <text class="weight-success" wx:else>✓ 权重分配合理</text>
+      </view>
+      
+      <!-- 实时预览效果 -->
+      <view class="preview-section" wx:if="{{previewTeachers.length > 0}}">
+        <text class="preview-title">📊 实时匹配效果预览</text>
+        <view class="preview-teachers">
+          <view class="preview-teacher" wx:for="{{previewTeachers}}" wx:key="id">
+            <view class="preview-score" style="color: {{item.displayScore >= 80 ? '#4CAF50' : item.displayScore >= 60 ? '#FF9800' : '#F44336'}}">
+              {{item.displayScore}}分
+            </view>
+            <text class="preview-name">{{item.name}}</text>
+            <text class="preview-subject">{{item.subject}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <view class="modal-footer">
+      <button class="btn reset" bindtap="resetAlgorithmWeights">重置为默认</button>
+      <button class="btn confirm" bindtap="applyAlgorithmConfig">应用配置</button>
+    </view>
+  </view>
+</view>
+        <!-- 科目筛选 -->
+        <view wx:if="{{filterType === 'subject'}}">
+          <view class="filter-option {{selectedSubject === item ? 'active' : ''}}" 
+                wx:for="{{subjects}}" wx:key="*this" 
+                bindtap="selectSubject" data-subject="{{item}}">
+            {{item}}
+          </view>
+        </view>
+        
+        <!-- 年级筛选 -->
+        <view wx:if="{{filterType === 'grade'}}">
+          <view class="filter-option {{selectedGrade === item ? 'active' : ''}}" 
+                wx:for="{{grades}}" wx:key="*this" 
+                bindtap="selectGrade" data-grade="{{item}}">
+            {{item}}
+          </view>
+        </view>
+        
+        <!-- 标签筛选 -->
+        <view wx:if="{{filterType === 'tag'}}">
+          <view class="filter-section">
+            <text class="section-title">热门标签</text>
+            <view class="hot-tags">
+              <view class="hot-tag {{selectedTagId === tag.id ? 'selected' : ''}}" 
+                    wx:for="{{hotTags}}" wx:key="id" 
+                    bindtap="selectTag" data-tag-id="{{tag.id}}" data-tag-name="{{tag.name}}">
+                {{tag.name}}
+                <text class="fire-icon" wx:if="{{tag.hot > 85}}">🔥</text>
+              </view>
+            </view>
+          </view>
+          
+          <view class="filter-section" wx:for="{{tagCategories}}" wx:key="id">
+            <text class="section-title">{{item.name}}</text>
+            <view class="tag-category">
+              <view class="tag-item {{selectedTagId === tag.id ? 'selected' : ''}}" 
+                    wx:for="{{item.tags}}" wx:key="id" 
+                    bindtap="selectTag" data-tag-id="{{tag.id}}" data-tag-name="{{tag.name}}">
+                {{tag.name}}
+              </view>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 距离筛选 -->
+        <view wx:if="{{filterType === 'distance'}}">
+          <view class="filter-section">
+            <text class="section-title">距离范围</text>
+            <view class="distance-options">
+              <view class="distance-option {{distanceFilter === option.value ? 'selected' : ''}}" 
+                    wx:for="{{distanceOptions}}" wx:key="value" 
+                    bindtap="selectDistance" data-value="{{option.value}}">
+                {{option.label}}
+              </view>
+            </view>
+          </view>
+          
+          <view class="filter-section" wx:if="{{!userLocation}}">
+            <text class="permission-tip">需要位置权限来筛选附近教师</text>
+            <button class="permission-btn" bindtap="requestLocationPermission">开启位置权限</button>
+          </view>
+        </view>
+        
+        <!-- 排序筛选 -->
+        <view wx:if="{{filterType === 'sort'}}">
+          <view class="filter-option {{selectedSort === key ? 'active' : ''}}" 
+                wx:for="{{sortOptions}}" wx:for-item="value" wx:for-index="key" 
+                bindtap="selectSort" data-sort="{{key}}">
+            {{value}}
+          </view>
+        </view>
+      </view>
+      <view class="modal-footer">
+        <button class="btn reset" bindtap="resetCurrentFilter">重置</button>
+        <button class="btn confirm" bindtap="confirmFilter">确定</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-actions">
+    <view class="action-btn" bindtap="showTagFilter">
+      <text class="action-icon">🏷️</text>
+      <text class="action-text">标签筛选</text>
+    </view>
+    <view class="action-btn" bindtap="toggleNearbyFilter">
+      <text class="action-icon">📍</text>
+      <text class="action-text">{{showNearbyOnly ? '取消附近' : '附近教师'}}</text>
+    </view>
+    <view class="action-btn" bindtap="refreshTeachers">
+      <text class="action-icon">🔄</text>
+      <text class="action-text">刷新</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,175 @@
+.container {
+  padding: 30rpx;
+  padding-bottom: 140rpx;
+  min-height: 100vh;
+  background: #f8f9fa;
+}
+
+/* 教师头部 */
+.teacher-header {
+  display: flex;
+  background: white;
+  padding: 40rpx;
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.teacher-avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 60rpx;
+  background: #667eea;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 40rpx;
+  font-weight: bold;
+  margin-right: 30rpx;
+}
+
+.teacher-basic {
+  flex: 1;
+}
+
+.teacher-name {
+  display: block;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 10rpx;
+}
+
+.teacher-subject {
+  display: block;
+  font-size: 28rpx;
+  color: #666;
+  margin-bottom: 15rpx;
+}
+
+.teacher-rating {
+  display: flex;
+  align-items: center;
+}
+
+.rating-star {
+  font-size: 28rpx;
+  margin-right: 8rpx;
+}
+
+.rating-score {
+  font-size: 28rpx;
+  color: #ffc107;
+  margin-right: 10rpx;
+}
+
+.rating-count {
+  font-size: 24rpx;
+  color: #999;
+}
+
+/* 区块样式 */
+.section {
+  background: white;
+  padding: 30rpx;
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.section-content {
+  font-size: 28rpx;
+  color: #666;
+  line-height: 1.6;
+}
+
+/* 标签 */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.tag {
+  display: inline-block;
+  padding: 12rpx 24rpx;
+  background: #f0f7ff;
+  color: #667eea;
+  font-size: 24rpx;
+  border-radius: 8rpx;
+  margin-right: 20rpx;
+  margin-bottom: 15rpx;
+}
+
+/* 授课信息 */
+.teach-info {
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  padding: 20rpx;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #e9ecef;
+}
+
+.info-item:last-child {
+  border-bottom: none;
+}
+
+.info-label {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.info-value {
+  font-size: 26rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.info-price {
+  font-size: 28rpx;
+  color: #ff6b6b;
+  font-weight: bold;
+}
+
+/* 底部操作栏 */
+.footer-actions {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  background: white;
+  padding: 20rpx 30rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.btn {
+  flex: 1;
+  padding: 25rpx;
+  border: none;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  margin: 0 15rpx;
+}
+
+.contact {
+  background: #f8f9fa;
+  color: #333;
+}
+
+.order {
+  background: #667eea;
+  color: white;
+}

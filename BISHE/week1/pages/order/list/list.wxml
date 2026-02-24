@@ -1,0 +1,111 @@
+<!-- pages/order/list/list.wxml -->
+<view class="order-list-page">
+  <!-- 状态筛选 -->
+  <scroll-view class="status-tabs" scroll-x>
+    <view 
+      class="status-tab {{activeStatus === '' ? 'active' : ''}}"
+      bindtap="onStatusChange"
+      data-status=""
+    >
+      全部
+    </view>
+    <view 
+      class="status-tab {{activeStatus === 'pending' ? 'active' : ''}}"
+      bindtap="onStatusChange"
+      data-status="pending"
+    >
+      待支付
+    </view>
+    <view 
+      class="status-tab {{activeStatus === 'confirmed' ? 'active' : ''}}"
+      bindtap="onStatusChange"
+      data-status="confirmed"
+    >
+      待上课
+    </view>
+    <view 
+      class="status-tab {{activeStatus === 'in_progress' ? 'active' : ''}}"
+      bindtap="onStatusChange"
+      data-status="in_progress"
+    >
+      进行中
+    </view>
+    <view 
+      class="status-tab {{activeStatus === 'completed' ? 'active' : ''}}"
+      bindtap="onStatusChange"
+      data-status="completed"
+    >
+      已完成
+    </view>
+  </scroll-view>
+
+  <!-- 订单列表 -->
+  <scroll-view class="order-list" scroll-y>
+    <view wx:for="{{orders}}" wx:key="id" class="order-item">
+      <view class="order-header">
+        <text class="order-no">{{item.orderNo}}</text>
+        <text class="order-status {{item.status}}">{{getStatusText(item.status)}}</text>
+      </view>
+      
+      <view class="order-content" bindtap="goToDetail" data-id="{{item.id}}">
+        <view class="teacher-info">
+          <image class="avatar" src="/assets/default-avatar.png"></image>
+          <view class="teacher-detail">
+            <view class="name">{{item.teacherName}}</view>
+            <view class="subject">{{item.subject}}</view>
+          </view>
+        </view>
+        
+        <view class="order-info">
+          <view class="info-row">
+            <text>时间：</text>
+            <text>{{item.classTime.date}} {{item.classTime.startTime}}</text>
+          </view>
+          <view class="info-row">
+            <text>时长：</text>
+            <text>{{item.duration}}小时</text>
+          </view>
+          <view class="info-row">
+            <text>金额：</text>
+            <text class="price">¥{{item.totalAmount}}</text>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 操作按钮 -->
+      <view class="order-actions">
+        <block wx:if="{{item.status === 'pending'}}">
+          <button class="btn secondary" bindtap="cancelOrder" data-id="{{item.id}}">取消</button>
+          <button class="btn primary" bindtap="goToPay" data-id="{{item.id}}">去支付</button>
+        </block>
+        
+        <block wx:if="{{item.status === 'paid' && userRole === 'teacher'}}">
+          <button class="btn primary" bindtap="confirmOrder" data-id="{{item.id}}">确认订单</button>
+        </block>
+        
+        <block wx:if="{{item.status === 'confirmed' && userRole === 'teacher'}}">
+          <button class="btn primary" bindtap="startClass" data-id="{{item.id}}">开始上课</button>
+        </block>
+        
+        <block wx:if="{{item.status === 'in_progress' && userRole === 'teacher'}}">
+          <button class="btn primary" bindtap="completeOrder" data-id="{{item.id}}">完成课程</button>
+        </block>
+        
+        <block wx:if="{{item.status === 'completed' && !item.rating}}">
+          <button class="btn primary" bindtap="goToReview" data-id="{{item.id}}">去评价</button>
+        </block>
+        
+        <block wx:if="{{item.status === 'cancelled' || item.status === 'refunded'}}">
+          <button class="btn secondary" bindtap="goToDetail" data-id="{{item.id}}">查看详情</button>
+        </block>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view wx:if="{{orders.length === 0}}" class="empty-state">
+      <image src="/assets/empty-order.png" class="empty-img"></image>
+      <text class="empty-text">暂无订单</text>
+      <button class="find-teacher-btn" bindtap="goToTeachers">去发现老师</button>
+    </view>
+  </scroll-view>
+</view>

@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "教师列表",
+  "enablePullDownRefresh": true,
+  "onReachBottomDistance": 50,
+    "usingComponents": {
+      "match-score": "/components/match-score/match-score"
+    }
+  }
+

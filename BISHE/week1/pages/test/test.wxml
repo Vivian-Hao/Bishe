@@ -1,0 +1,11 @@
+<!-- pages/test/test.wxml - 添加测试按钮 -->
+<!-- 在原有代码基础上添加 -->
+<view class="test-section">
+  <text class="section-title">用户登录测试</text>
+  
+  <view class="test-item">
+    <button type="primary" bindtap="testStudentLogin">模拟学生登录</button>
+    <button type="warn" bindtap="testTeacherLogin">模拟教师登录</button>
+    <button type="default" bindtap="testLogout">注销</button>
+  </view>
+</view>

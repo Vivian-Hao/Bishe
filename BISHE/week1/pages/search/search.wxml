@@ -1,0 +1,66 @@
+<view class="search-container">
+  <!-- 搜索头部 -->
+  <view class="search-header">
+    <view class="search-input-wrapper">
+      <text class="search-icon">🔍</text>
+      <input 
+        class="search-input" 
+        placeholder="搜索科目、教师或知识点"
+        bindinput="onSearchInput"
+        bindconfirm="onSearchConfirm"
+        value="{{searchText}}"
+        focus="{{true}}"
+      />
+      <text class="clear-btn" wx:if="{{searchText}}" bindtap="clearSearch">✕</text>
+    </view>
+    <text class="cancel-btn" bindtap="goBack">取消</text>
+  </view>
+
+  <!-- 搜索历史 -->
+  <view class="search-history" wx:if="{{!searchText && searchHistory.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">搜索历史</text>
+      <text class="clear-history" bindtap="clearHistory">清除</text>
+    </view>
+    <view class="history-tags">
+      <text class="history-tag" wx:for="{{searchHistory}}" wx:key="*this" bindtap="searchByHistory" data-keyword="{{item}}">
+        {{item}}
+      </text>
+    </view>
+  </view>
+
+  <!-- 热门搜索 -->
+  <view class="hot-search" wx:if="{{!searchText}}">
+    <view class="section-header">
+      <text class="section-title">热门搜索</text>
+    </view>
+    <view class="hot-tags">
+      <text class="hot-tag" wx:for="{{hotSearch}}" wx:key="*this" bindtap="searchByHot" data-keyword="{{item}}">
+        {{item}}
+      </text>
+    </view>
+  </view>
+
+  <!-- 搜索结果 -->
+  <view class="search-results" wx:if="{{searchText}}">
+    <view class="result-header">
+      <text class="result-count">找到 {{searchResults.length}} 个结果</text>
+    </view>
+    <view class="result-list">
+      <view class="result-item" wx:for="{{searchResults}}" wx:key="id" bindtap="viewTeacherDetail" data-teacher="{{item}}">
+        <view class="result-avatar">{{item.name.charAt(0)}}</view>
+        <view class="result-info">
+          <text class="result-name">{{item.name}}</text>
+          <text class="result-subject">{{item.subject}} · {{item.experience}}年经验</text>
+        </view>
+        <view class="result-price">¥{{item.price}}/小时</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{searchText && searchResults.length === 0}}">
+    <text class="empty-text">没有找到相关教师</text>
+    <text class="empty-tip">尝试更换关键词或筛选条件</text>
+  </view>
+</view>

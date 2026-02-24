@@ -1,0 +1,144 @@
+/* /pages/user/user.wxss */
+.user-container {
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+/* 用户信息区域 */
+.user-info-section {
+  display: flex;
+  align-items: center;
+  padding: 40rpx 32rpx;
+  background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+  color: white;
+}
+
+.avatar-container {
+  position: relative;
+  margin-right: 24rpx;
+}
+
+.avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  border: 4rpx solid rgba(255, 255, 255, 0.3);
+  background: white;
+}
+
+.avatar-status {
+  position: absolute;
+  right: 8rpx;
+  bottom: 8rpx;
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 50%;
+  border: 2rpx solid white;
+}
+
+.avatar-status.online {
+  background: #52c41a;
+}
+
+.avatar-status.offline {
+  background: #d9d9d9;
+}
+
+.user-details {
+  flex: 1;
+}
+
+.user-name {
+  font-size: 36rpx;
+  font-weight: bold;
+  margin-bottom: 8rpx;
+}
+
+.user-role {
+  font-size: 28rpx;
+  opacity: 0.9;
+  margin-bottom: 4rpx;
+}
+
+.user-id {
+  font-size: 24rpx;
+  opacity: 0.7;
+}
+
+.user-arrow {
+  font-size: 48rpx;
+  opacity: 0.8;
+}
+
+/* 菜单区域 */
+.menu-section {
+  background: white;
+  margin: 20rpx 0;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+.menu-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+.menu-left {
+  display: flex;
+  align-items: center;
+}
+
+.menu-icon {
+  font-size: 36rpx;
+  margin-right: 20rpx;
+}
+
+.menu-text {
+  font-size: 32rpx;
+  color: #333;
+}
+
+.menu-badge {
+  background: #ff4d4f;
+  color: white;
+  font-size: 24rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 20rpx;
+  margin-left: 16rpx;
+}
+
+.menu-arrow {
+  color: #999;
+  font-size: 36rpx;
+}
+
+/* 退出登录 */
+.logout-section {
+  margin: 40rpx 32rpx;
+}
+
+.logout-btn {
+  background: white;
+  color: #ff4d4f;
+  border: 1rpx solid #ff4d4f;
+  border-radius: 8rpx;
+}
+
+.logout-btn:active {
+  background: #fff2f0;
+}
+
+/* 登录提示 */
+.login-tip {
+  text-align: center;
+  color: #999;
+  font-size: 28rpx;
+  padding: 40rpx;
+}

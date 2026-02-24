@@ -1,0 +1,26 @@
+<!-- components/order-card/order-card.wxml -->
+<view class="order-card {{status}}">
+  <view class="card-header">
+    <text class="order-no">{{orderNo}}</text>
+    <text class="status-text">{{getStatusText(status)}}</text>
+  </view>
+  
+  <view class="card-body" bindtap="onTap">
+    <view class="teacher-info">
+      <image class="avatar" src="{{avatar || '/assets/default-avatar.png'}}"></image>
+      <view class="teacher-detail">
+        <view class="name">{{teacherName}}</view>
+        <view class="subject">{{subject}}</view>
+        <view class="time">{{classTime.date}} {{classTime.startTime}}</view>
+      </view>
+    </view>
+    
+    <view class="price-info">
+      <text>¥{{totalAmount}}</text>
+    </view>
+  </view>
+  
+  <view class="card-footer">
+    <slot name="actions"></slot>
+  </view>
+</view>

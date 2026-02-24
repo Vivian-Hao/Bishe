@@ -1,0 +1,93 @@
+<!-- pages/login/login.wxml -->
+<view class="login-container">
+  <!-- Logo区域 -->
+  <view class="logo-section">
+    <image 
+      src="/assets/images/logo.png" 
+      class="logo-image" 
+      mode="aspectFit"
+    />
+    <view class="app-name">家教匹配助手</view>
+    <view class="app-slogan">找到最适合你的家教老师</view>
+  </view>
+  
+  <!-- 角色选择区域 -->
+  <view class="role-section">
+    <view class="section-title">请选择您的身份</view>
+    
+    <radio-group class="role-options" bindchange="onRoleChange">
+      <view class="role-option {{role === 'student' ? 'selected' : ''}}">
+        <label class="role-label">
+          <radio 
+            value="student" 
+            checked="{{role === 'student'}}" 
+            color="#07C160"
+          />
+          <view class="role-content">
+            <image 
+              src="/assets/images/student-icon.png" 
+              class="role-icon" 
+              mode="aspectFit"
+            />
+            <view class="role-info">
+              <view class="role-name">我是学生</view>
+              <view class="role-desc">寻找合适的家教老师</view>
+            </view>
+          </view>
+        </label>
+      </view>
+      
+      <view class="role-option {{role === 'teacher' ? 'selected' : ''}}">
+        <label class="role-label">
+          <radio 
+            value="teacher" 
+            checked="{{role === 'teacher'}}" 
+            color="#07C160"
+          />
+          <view class="role-content">
+            <image 
+              src="/assets/images/teacher-icon.png" 
+              class="role-icon" 
+              mode="aspectFit"
+            />
+            <view class="role-info">
+              <view class="role-name">我是老师</view>
+              <view class="role-desc">开启线上教学工作</view>
+            </view>
+          </view>
+        </label>
+      </view>
+    </radio-group>
+  </view>
+  
+  <!-- 登录按钮 -->
+  <view class="login-section">
+    <button 
+      class="wechat-login-btn"
+      type="primary"
+      bindtap="login"
+      disabled="{{loading}}"
+      loading="{{loading}}"
+    >
+      <image 
+        src="/assets/images/wechat-icon.png" 
+        class="wechat-icon" 
+        mode="aspectFit"
+      />
+      <text class="btn-text">{{loading ? '登录中...' : '微信一键登录'}}</text>
+    </button>
+    
+    <view class="login-tips">
+      <text>登录即代表同意</text>
+      <text class="link">《用户协议》</text>
+      <text>和</text>
+      <text class="link">《隐私政策》</text>
+    </view>
+  </view>
+  
+  <!-- 调试信息（开发时可见，上线可移除） -->
+  <view wx:if="{{false}}" class="debug-info">
+    <text>当前角色：{{role}}</text>
+    <text wx:if="{{userInfo}}">用户：{{userInfo.nickname}}</text>
+  </view>
+</view>

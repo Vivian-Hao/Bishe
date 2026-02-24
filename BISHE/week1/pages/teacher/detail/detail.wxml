@@ -1,0 +1,64 @@
+<view class="container">
+  <!-- 教师基本信息 -->
+  <view class="teacher-header">
+    <view class="teacher-avatar">{{teacherInfo.name.charAt(0)}}</view>
+    <view class="teacher-basic">
+      <text class="teacher-name">{{teacherInfo.name}}</text>
+      <text class="teacher-subject">{{teacherInfo.subject}} · {{teacherInfo.experience}}年经验</text>
+      <view class="teacher-rating">
+        <text class="rating-star">⭐</text>
+        <text class="rating-score">{{teacherInfo.rating}}</text>
+        <text class="rating-count">({{teacherInfo.reviewCount}}条评价)</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 教师标签 -->
+  <view class="section">
+    <text class="section-title">教学标签</text>
+    <view class="tags">
+      <text class="tag" wx:for="{{teacherInfo.tags}}" wx:key="*this">{{item}}</text>
+    </view>
+  </view>
+
+  <!-- 教师介绍 -->
+  <view class="section">
+    <text class="section-title">教师介绍</text>
+    <text class="section-content">{{teacherInfo.introduction}}</text>
+  </view>
+
+  <!-- 教学经历 -->
+  <view class="section">
+    <text class="section-title">教学经历</text>
+    <text class="section-content">{{teacherInfo.experience}}</text>
+  </view>
+
+  <!-- 授课信息 -->
+  <view class="section">
+    <text class="section-title">授课信息</text>
+    <view class="teach-info">
+      <view class="info-item">
+        <text class="info-label">授课科目</text>
+        <text class="info-value">{{teacherInfo.subject}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">授课年级</text>
+        <text class="info-value">{{teacherInfo.grades.join('、')}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">授课形式</text>
+        <text class="info-value">{{teacherInfo.teachTypes.join('、')}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">课时费用</text>
+        <text class="info-price">¥{{teacherInfo.price}}/小时</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="footer-actions">
+    <button class="btn contact" bindtap="contactTeacher">联系老师</button>
+    <button class="btn order" bindtap="createOrder">立即预约</button>
+  </view>
+</view>
